@@ -1,0 +1,19 @@
+{
+  "name": "ireme-study",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w @ireme/api\" \"npm run dev -w @ireme/web\"",
+    "build": "npm run build -w @ireme/api && npm run build -w @ireme/web",
+    "test": "npm run test -w @ireme/api",
+    "db:push": "npm run db:push -w @ireme/api",
+    "db:deploy": "npm run db:deploy -w @ireme/api",
+    "db:seed": "npm run db:seed -w @ireme/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

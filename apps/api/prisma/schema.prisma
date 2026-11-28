@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String          @id @default(cuid())
+  email              String          @unique
+  passwordHash       String
+  fullName           String
+  phone              String?
+  dateOfBirth        DateTime?
+  isVerified         Boolean         @default(false)
+  institutionId      String?
+  educationLevel     String?
+  fieldOfStudy       String?
+  sharePhone         Boolean         @default(false)
+  privacyPolicyVersion String?
+  termsVersion       String?
+  parentConsentAttestedAt DateTime?
+  parentGuardianEmail String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  institution        Institution?    @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+  consents           ConsentRecord[]
+  downloads          DownloadLog[]
+  sentConnections    Connection[]    @relation("ConnectionRequester")
+  receivedConnections Connection[]   @relation("ConnectionRecipient")
+  reportsFiled       Report[]        @relation("ReportReporter")
+  reportsAgainst     Report[]        @relation("ReportTarget")
+  auditEvents        AuditLog[]      @relation("AuditActor")
+
+  @@index([institutionId, fieldOfStudy])
+}
+
+model ConsentRecord {
+  id            String    @id @default(cuid())
+  userId        String
+  category      String
+  policyVersion String
+  granted       Boolean
+  recordedAt    DateTime  @default(now())
+  withdrawnAt   DateTime?
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, category, recordedAt])
+}
+
+model Institution {
+  id        String      @id @default(cuid())
+  name      String      @unique
+  type      String      @default("school")
+  district  String?
+  createdAt DateTime    @default(now())
+  users     User[]
+  papers    PastPaper[]
+}
+
+model PastPaper {
+  id            String         @id @default(cuid())
+  title         String
+  subject       String
+  educationLevel String
+  year          Int
+  type          String
+  storageKey    String
+  institutionId String?
+  createdAt     DateTime       @default(now())
+  institution   Institution?   @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+  downloads     DownloadLog[]
+
+  @@index([educationLevel, subject, year, type])
+}
+
+model DownloadLog {
+  id         String   @id @default(cuid())
+  userId     String
+  pastPaperId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pastPaper  PastPaper @relation(fields: [pastPaperId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Connection {
+  id          String   @id @default(cuid())
+  requesterId String
+  recipientId String
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  requester   User     @relation("ConnectionRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipient   User     @relation("ConnectionRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, recipientId])
+  @@index([recipientId, status])
+}
+
+model Report {
+  id            String   @id @default(cuid())
+  reporterId    String
+  targetUserId  String?
+  reason        String
+  details       String?
+  status        String   @default("OPEN")
+  createdAt     DateTime @default(now())
+  reporter      User     @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  target        User?    @relation("ReportTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?
+  targetUserId String?
+  action       String
+  metadata     Json?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+  actor        User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([targetUserId, action])
+}

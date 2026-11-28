@@ -1,0 +1,15 @@
+process.env.NODE_ENV = "test";
+process.env.PORT = "4000";
+process.env.WEB_ORIGIN = "http://localhost:5173";
+process.env.DATABASE_URL = "postgresql://test:test@localhost:5432/test";
+process.env.JWT_SECRET = "test-secret-with-more-than-thirty-two-characters";
+process.env.COOKIE_SECURE = "false";
+process.env.PRIVACY_POLICY_VERSION = "test-policy";
+process.env.TERMS_VERSION = "test-terms";
+process.env.S3_ENDPOINT = "http://localhost:9000";
+process.env.S3_PUBLIC_ENDPOINT = "http://localhost:9000";
+process.env.S3_REGION = "us-east-1";
+process.env.S3_BUCKET = "test-bucket";
+process.env.S3_ACCESS_KEY = "test";
+process.env.S3_SECRET_KEY = "test";
+process.env.S3_FORCE_PATH_STYLE = "true";
